@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ucronie — OraBuca</title>
+<style>
+  :root {
+    --bg: #f5f1ea;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --accent: #8b3a2f;
+    --paper: #fffdf8;
+    --line: #d4c9b8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .kicker {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 2.8rem;
+    font-weight: normal;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .disclaimer {
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px;
+    margin: 40px 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  .disclaimer strong {
+    color: var(--ink);
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+  }
+
+  .input-area {
+    margin: 40px 0 24px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-family: Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    border-color: var(--accent);
+  }
+
+  textarea::placeholder {
+    color: #a89e8d;
+    font-style: italic;
+  }
+
+  button {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 32px;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  button:hover {
+    background: var(--accent);
+  }
+
+  button:disabled {
+    background: #888;
+    cursor: not-allowed;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .ucronia-output {
+    margin-top: 50px;
+    padding: 32px 28px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    display: none;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .ucronia-output.visible {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ucronia-text {
+    white-space: pre-wrap;
+    margin: 0 0 24px;
+  }
+
+  .closing {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    margin-top: 28px;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .send-button {
+    margin-top: 24px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .send-button:hover {
+    background: var(--accent);
+    color: var(--paper);
+  }
+
+  .loading {
+    display: none;
+    text-align: center;
+    margin: 30px 0;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .loading.visible {
+    display: block;
+  }
+
+  .loading-dots::after {
+    content: '';
+    animation: dots 1.4s steps(4) infinite;
+  }
+
+  @keyframes dots {
+    0%, 20% { content: ''; }
+    40% { content: '.'; }
+    60% { content: '..'; }
+    80%, 100% { content: '...'; }
+  }
+
+  .error {
+    color: var(--accent);
+    margin-top: 20px;
+    padding: 14px;
+    background: #fdf0ee;
+    border-left: 3px solid var(--accent);
+    display: none;
+  }
+
+  .error.visible {
+    display: block;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 60px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  .footer-note a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .footer-note a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 2.2rem; }
+    .container { padding: 40px 18px 60px; }
+    .ucronia-output { padding: 24px 20px; font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <div class="kicker">OraBuca · gioco interattivo</div>
+    <h1>Ucronie</h1>
+  </header>
+
+  <div class="disclaimer">
+    <strong>Cosa sarebbe accaduto se…?</strong>
+    Formula una domanda che riguardi uno snodo, un bivio della tua vita. Ricorda: la risposta è scritta da un'AI che non ti conosce e non sa cosa sarebbe stato meglio per te. Ma ti può aiutare a immaginare destini paralleli.
+  </div>
+
+  <div class="input-area">
+    <textarea id="question" placeholder="E se non avessi mollato il pianoforte… E se fossi rimasta a Berlino… E se avessi detto sì a quella cena…"></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button id="generate" onclick="generaUcronia()">Genera</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <span class="loading-dots">Sto immaginando la tua vita parallela</span>
+  </div>
+
+  <div class="error" id="error"></div>
+
+  <div class="ucronia-output" id="output">
+    <p class="ucronia-text" id="ucronia-text"></p>
+    <p class="closing">Adesso che hai sbirciato in questa piccola ucronia, smetti di sprecare energie (e i miei token) per rimuginare sul passato e torna a questa vita qui.</p>
+    <a href="#" class="send-button" id="send-button">Manda questa ucronia a OraBuca</a>
+  </div>
+
+  <div class="footer-note">
+    <a href="https://orabuca.substack.com" target="_blank">orabuca.substack.com</a>
+  </div>
+
+</div>
+
+<script>
+const WORKER_URL = 'https://orabuca-ucronie.giglio-c83.workers.dev/';
+const MAIL_TO = 'giglio.c83@gmail.com';
+
+async function generaUcronia() {
+  const questionEl = document.getElementById('question');
+  const generateBtn = document.getElementById('generate');
+  const loading = document.getElementById('loading');
+  const output = document.getElementById('output');
+  const errorEl = document.getElementById('error');
+  const ucroniaText = document.getElementById('ucronia-text');
+  const sendButton = document.getElementById('send-button');
+
+  const question = questionEl.value.trim();
+
+  if (!question) {
+    errorEl.textContent = "Scrivi prima la tua domanda — un 'e se' qualunque.";
+    errorEl.classList.add('visible');
+    return;
+  }
+
+  errorEl.classList.remove('visible');
+  output.classList.remove('visible');
+  loading.classList.add('visible');
+  generateBtn.disabled = true;
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: question })
+    });
+
+    if (!response.ok) {
+      throw new Error('Risposta non ricevuta. Riprova.');
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+      throw new Error(data.error);
+    }
+
+    ucroniaText.textContent = data.ucronia;
+
+    // Prepara il link mailto con il contenuto dell'ucronia
+    const subject = encodeURIComponent('Una mia ucronia per OraBuca');
+    const body = encodeURIComponent(
+      `Ho immaginato questa vita parallela su OraBuca:\n\n` +
+      `Domanda: ${question}\n\n` +
+      `Ucronia:\n${data.ucronia}\n\n` +
+      `(puoi usarla, anonima, per un futuro pezzo se ti va)`
+    );
+    sendButton.href = `mailto:${MAIL_TO}?subject=${subject}&body=${body}`;
+
+    output.classList.add('visible');
+  } catch (err) {
+    errorEl.textContent = "Qualcosa è andato storto. Riprova tra un momento.";
+    errorEl.classList.add('visible');
+    console.error(err);
+  } finally {
+    loading.classList.remove('visible');
+    generateBtn.disabled = false;
+  }
+}
+
+// Permetti di lanciare con Ctrl+Enter / Cmd+Enter
+document.getElementById('question').addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    generaUcronia();
+  }
+});
+</script>
+
+</body>
+</html>
