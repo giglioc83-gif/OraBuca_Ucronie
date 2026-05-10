@@ -174,6 +174,62 @@
     color: var(--paper);
   }
 
+  .actions {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .action-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 14px 18px;
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+
+  .action-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--paper);
+  }
+
+  .action-btn .icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  .action-btn .label {
+    flex: 1;
+  }
+
+  .feedback {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feedback.visible {
+    opacity: 1;
+  }
+
   .loading {
     display: none;
     text-align: center;
@@ -265,7 +321,29 @@
   <div class="ucronia-output" id="output">
     <p class="ucronia-text" id="ucronia-text"></p>
     <p class="closing">Adesso che hai sbirciato in questa piccola ucronia, smetti di sprecare energie (e i miei token) per rimuginare sul passato e torna a questa vita qui.</p>
-    <a href="#" class="send-button" id="send-button">Manda questa ucronia a OraBuca</a>
+    
+    <div class="actions">
+      <button class="action-btn" onclick="copiaUcronia()">
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+        <span class="label">Conserva la tua ucronia con uno screenshot oppure copia il testo cliccando qui</span>
+      </button>
+
+      <button class="action-btn" onclick="condividiGioco()">
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="5" r="3"/>
+          <circle cx="6" cy="12" r="3"/>
+          <circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span class="label">Condividi il Gioco delle Ucronie</span>
+      </button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
   </div>
 
   <div class="footer-note">
@@ -276,7 +354,9 @@
 
 <script>
 const WORKER_URL = 'https://orabuca-ucronie.giglio-c83.workers.dev/';
-const MAIL_TO = 'giglio.c83@gmail.com';
+const PAGE_URL = 'https://giglioc83-gif.github.io/OraBuca_Ucronie/';
+
+let ucroniaCorrente = '';
 
 async function generaUcronia() {
   const questionEl = document.getElementById('question');
@@ -285,7 +365,6 @@ async function generaUcronia() {
   const output = document.getElementById('output');
   const errorEl = document.getElementById('error');
   const ucroniaText = document.getElementById('ucronia-text');
-  const sendButton = document.getElementById('send-button');
 
   const question = questionEl.value.trim();
 
@@ -318,16 +397,7 @@ async function generaUcronia() {
     }
 
     ucroniaText.textContent = data.ucronia;
-
-    // Prepara il link mailto con il contenuto dell'ucronia
-    const subject = encodeURIComponent('Una mia ucronia per OraBuca');
-    const body = encodeURIComponent(
-      `Ho immaginato questa vita parallela su OraBuca:\n\n` +
-      `Domanda: ${question}\n\n` +
-      `Ucronia:\n${data.ucronia}\n\n` +
-      `(puoi usarla, anonima, per un futuro pezzo se ti va)`
-    );
-    sendButton.href = `mailto:${MAIL_TO}?subject=${subject}&body=${body}`;
+    ucroniaCorrente = data.ucronia;
 
     output.classList.add('visible');
   } catch (err) {
@@ -337,6 +407,67 @@ async function generaUcronia() {
   } finally {
     loading.classList.remove('visible');
     generateBtn.disabled = false;
+  }
+}
+
+function mostraFeedback(messaggio) {
+  const feedback = document.getElementById('feedback');
+  feedback.textContent = messaggio;
+  feedback.classList.add('visible');
+  setTimeout(() => {
+    feedback.classList.remove('visible');
+  }, 3000);
+}
+
+async function copiaUcronia() {
+  if (!ucroniaCorrente) return;
+  
+  try {
+    await navigator.clipboard.writeText(ucroniaCorrente);
+    mostraFeedback('Testo copiato negli appunti.');
+  } catch (err) {
+    // Fallback per browser più vecchi
+    const textarea = document.createElement('textarea');
+    textarea.value = ucroniaCorrente;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      mostraFeedback('Testo copiato negli appunti.');
+    } catch (e) {
+      mostraFeedback('Non riesco a copiare. Seleziona il testo manualmente.');
+    }
+    document.body.removeChild(textarea);
+  }
+}
+
+async function condividiGioco() {
+  const datiCondivisione = {
+    title: 'Ucronie — un gioco di OraBuca',
+    text: 'Cosa sarebbe accaduto se…? Un piccolo gioco per immaginare le vite che non abbiamo vissuto.',
+    url: PAGE_URL
+  };
+
+  // Prova prima la funzione condividi nativa (mobile + alcuni browser desktop)
+  if (navigator.share) {
+    try {
+      await navigator.share(datiCondivisione);
+    } catch (err) {
+      // L'utente ha annullato, non mostrare errore
+      if (err.name !== 'AbortError') {
+        console.error(err);
+      }
+    }
+  } else {
+    // Fallback: copia il link
+    try {
+      await navigator.clipboard.writeText(PAGE_URL);
+      mostraFeedback('Link copiato. Incollalo dove vuoi condividerlo.');
+    } catch (err) {
+      mostraFeedback('Copia questo link: ' + PAGE_URL);
+    }
   }
 }
 
